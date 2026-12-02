@@ -297,6 +297,40 @@ on the RS7 (2026-11-22, wired iPhone, an Audi route running):
 179381 CarPlay map gone: cluster back to KDK (was KDK)
 ```
 
+### <a id="carplay-calls"></a>CarPlay calls on the cockpit (Audi A6/A7 C7.5)
+
+With a CarPlay iPhone the stock cockpit phone tab says "not connected", also
+during a call: the cockpit's phone screens follow only the Bluetooth phone
+app. `CLUSTERMAP_CARPLAY_CALLS=1` (green menu `ClusterMapCarPlayCalls`)
+shows CarPlay calls there as the Bluetooth phone's are shown: the cockpit
+switches to the phone tab when a call rings, with the caller's name (or
+number), and the roller's Accept, Hang up and Microphone off act on the
+CarPlay call. `CarPlayCalls` in ClusterMapWheelZoom.jar; no stock class is
+changed.
+
+| What | Where it comes from / goes to |
+|---|---|
+| The call list | DSICarplay attribute 8 (call state), which the stock code never subscribes; an own `DSICarplayListener` is added with `DSIBase.setNotification` |
+| Name or number, call state | Labels 30135 / 30012 / 30163 / 30213, system choice 102, `CombiService.updateCallStatus` (6 ringing, 3 active, 5 dialing, 2 held), as `PhoneKombiServiceHandler` sends them for Bluetooth |
+| The phone tab's screens | `CombiD4STPhoneSMM`: its guards stay stock; while the call lasts, the targets of transitions 312, 313, 382 (CarPlay → "not connected"), 255, 258, 268 (Bluetooth phone state), 248 and 242 lead to the call screens, in copies of the stock lists (`AbstractSMM.transTrgtStateList`). The SOS targets are kept. Event 1361 makes the machine look again |
+| Accept, Hang up | Button models 30007 / 30179 → `DSICarplay.postButtonEvent` 13 / 14 (HID Hook Switch / Drop) |
+| Microphone off / on | Button models 30520 / 30517 → `ATIPAudioService.setSSEMicMuteState`, choice 30472, `CombiService.updateMicMuteState`, as the Bluetooth mute |
+
+Stock `dio_manager.json` lets only the HID Flash key through to the iPhone
+(`"hookSwitch":false`, `"drop":false`), so Accept and Hang up do nothing
+until green menu `ClusterMapCarPlayCalls` > 4 switches those two words to
+true (backup next to the file first, `scripts/carplay_call_keys.sh`; > 5 and
+the uninstall put the file back). Reboot after either.
+
+With no CarPlay call, every button goes to its stock listener and the
+targets are the stock ones; the end of the call, CarPlay going away (1122
+not 1 for two rounds) and switching it off put everything back.
+`CLUSTERMAP_CARPLAY_CALLS=log` only logs the call states to
+`/tmp/clustermap-carplaycalls.log`. Made from the CPKOMBICALL mod, which
+patched `DSICarplayListenerImpl` and `CombiD4STPhoneSMM.checkGuard` and runs
+on an A6 C7.5 K3663_1 with an iPhone (ringing, name, tab switch, Accept,
+Hang up, microphone off); uninstall that mod before using this.
+
 ### Delay
 
 The iPhone sends a keyframe only when asked (2 in 5540 pictures in one

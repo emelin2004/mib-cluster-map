@@ -143,8 +143,9 @@ build_java() {
   "$ROOT/tests/gfxkeep_logic_test.sh" "$ROOT/build/ClusterMapGfxKeep.jar" >/dev/null ||
     { echo "REJECTED: tests/gfxkeep_logic_test.sh failed"; exit 1; }
   # The wheel-zoom jar also carries the wheel keys, media tab, TEL and CAR
-  # keys (Flux-Hub, #236-#238, #249): each has a logic test against fakes.
-  for t in wheelzoom wheelkeys mediatext telkey carkey; do
+  # keys (Flux-Hub, #236-#238, #249) and the CarPlay calls: each has a logic
+  # test against fakes.
+  for t in wheelzoom wheelkeys mediatext telkey carkey carplaycalls; do
     LC_ALL=C "$ROOT/tests/${t}_logic_test.sh" "$ROOT/build/ClusterMapWheelZoom.jar" >/dev/null 2>&1 ||
       { echo "REJECTED: tests/${t}_logic_test.sh failed"; exit 1; }
   done
@@ -180,7 +181,8 @@ package() {
   cp "$ROOT/scripts/lib_app_mount.sh" "$ROOT/scripts/hook_status.sh" "$ROOT/scripts/lib_resolve_hook_log.sh" \
      "$ROOT/scripts/lib_unit.sh" "$ROOT/scripts/window_fix.sh" \
      "$ROOT/scripts/lib_cluster_frame.sh" "$ROOT/scripts/full_frame.sh" "$ROOT/scripts/menu_switch.sh" \
-     "$ROOT/scripts/lib_keep_settings.sh" "$ROOT/scripts/unit_probe.sh" "$D/scripts/"
+     "$ROOT/scripts/lib_keep_settings.sh" "$ROOT/scripts/unit_probe.sh" \
+     "$ROOT/scripts/carplay_call_keys.sh" "$D/scripts/"
   cp "$ROOT"/greenmenu/GEM/*.sh "$D/GEM/"
   cp "$ROOT/greenmenu/cluster-map.esd" "$S/Custom/GreenMenu/"
   # Software-update route: the same screen, copied to the unit by the update

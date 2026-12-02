@@ -297,4 +297,11 @@ if [ -r "$CARD_ROOT/lsd_jar.sh" ]; then
         fi
     fi
 fi
+# CarPlay calls on the cockpit: dio_manager.json's HID keys back as they
+# were, if the green menu changed them (scripts/carplay_call_keys.sh).
+if [ -r /mnt/system/etc/eso/production/dio_manager.json.clustermap.original ] &&
+   [ -r "$CARD_ROOT/scripts/carplay_call_keys.sh" ]; then
+    sh "$CARD_ROOT/scripts/carplay_call_keys.sh" off ||
+        echo "WARNING: dio_manager.json's HID keys not put back; the backup is kept on the unit." >&2
+fi
 echo "Reboot the unit to run GAL without the hook."
