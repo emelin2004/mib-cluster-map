@@ -1058,6 +1058,15 @@ CP_ZOOM=`sed -n 's/^CLUSTERMAP_CARPLAY_ZOOM=\([0-9]*\)[ 	]*$/\1/p' \
 if [ -n "$CP_ZOOM" ]; then
     if [ "$CP_ZOOM" -lt 50 ] || [ "$CP_ZOOM" -gt 200 ]; then CP_ZOOM=; fi
 fi
+# CLUSTERMAP_CARPLAY_NAV_VOICE=24|48: CarPlay navigation prompts at that
+# rate instead of 16 kHz (carplay/nav_voice.c, Audi K3663 libairplay.so only;
+# any other build is left stock by the library itself). Unset: not sent.
+CP_NAV_VOICE=`sed -n 's/^CLUSTERMAP_CARPLAY_NAV_VOICE=\([0-9]*\)[ 	]*$/\1/p' \
+    "$PRELOAD_WRITE_DIR/gal_dualscreen.conf" 2>/dev/null | tail -1`
+case "$CP_NAV_VOICE" in
+    24|48) echo "CarPlay navigation prompts: $CP_NAV_VOICE kHz asked for (checked at CarPlay start)" ;;
+    *) CP_NAV_VOICE= ;;
+esac
 CP_W_MM=`expr 200 \* $CP_SCALE / 100`
 CP_H_MM=`expr $CP_W_MM \* $CP_H / $CP_W`
 if [ "$CARPLAY_OK" -eq 1 ] && [ "$CP_FRAME" -gt 100 ]; then
@@ -1325,6 +1334,10 @@ if [ "$CARPLAY_OK" -eq 1 ]; then
     fi
     if [ -n "$CP_ZOOM" ]; then
         CP_INJECTION="$CP_INJECTION\"ALTSCREEN111_ZOOM_FACTOR=$CP_ZOOM\", "
+        CP_ADDED=`expr $CP_ADDED + 1`
+    fi
+    if [ -n "$CP_NAV_VOICE" ]; then
+        CP_INJECTION="$CP_INJECTION\"CLUSTERMAP_NAV_VOICE=$CP_NAV_VOICE\", "
         CP_ADDED=`expr $CP_ADDED + 1`
     fi
     CP_EXISTING=`awk '

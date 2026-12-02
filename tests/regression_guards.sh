@@ -166,7 +166,7 @@ grep -q '^region[0-9]* = "Korea"' tools/make_metainfo.py ||
 # 12. 2026-12-01: /tmp is the unit's RAM. Every log the package writes there
 #     must start over past a cap; a new one is listed here with how it is
 #     capped, or this fails.
-LOGS_CAPPED="clustermap-carkey.log clustermap-telkey.log clustermap-mediatext.log clustermap-wheelkeys.log gal_dualscreen.log stream-player.log clustermap-gfxstate.log clustermap-wheelzoom.log aacoverart.log carplay_cluster.log stream-player-carplay.log"
+LOGS_CAPPED="clustermap-carkey.log clustermap-telkey.log clustermap-mediatext.log clustermap-wheelkeys.log gal_dualscreen.log stream-player.log clustermap-gfxstate.log clustermap-wheelzoom.log aacoverart.log carplay_cluster.log stream-player-carplay.log carplay_nav_voice.log"
 for L in `grep -rhoE '/tmp/[A-Za-z0-9_.-]+\.log' src carplay java player scripts greenmenu 2>/dev/null | sed 's|.*/||' | sort -u`; do
     case " $LOGS_CAPPED altscreen111.log VCAndroidAuto.log " in
         *" $L "*) ;;
@@ -176,6 +176,8 @@ done
 grep -q 'GAL_HOOK_LOG_MAX_MB_DEFAULT' src/gal_hook.c || bad "the hook log lost its cap"
 grep -q 'PLAYER_LOG_MAX_BYTES' src/vc_player_mgr.c || bad "the player log lost its cap"
 grep -q 'O_TRUNC : O_APPEND' carplay/carplay_launcher.c || bad "carplay_cluster.log lost its cap"
+grep -q 'O_CREAT | O_TRUNC' carplay/nav_voice.c || bad "carplay_nav_voice.log lost its cap"
+grep -q '^#CLUSTERMAP_CARPLAY_NAV_VOICE=' config/gal_dualscreen.conf || bad "the CarPlay nav voice must ship off (commented out)"
 grep -q -- '-gt 1048576' carplay/carplay_cluster.sh || bad "stream-player-carplay.log lost its cap"
 [ `grep -rl 'capped.length() > 65536L' java/androidadio/src | wc -l` -ge 4 ] || bad "aacoverart.log lost its cap in a writer"
 grep -q 'LOG_MAX = ' java/gfxkeep/src/local/clustermap/GfxKeep.java || bad "clustermap-gfxstate.log lost its cap"

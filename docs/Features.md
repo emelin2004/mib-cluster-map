@@ -41,6 +41,7 @@ Car support is a separate question: see
 | <a id="media-tab"></a>Song title in the cockpit's Media tab, rows without "Track:/Artist:/Album:" (CarPlay) | Audi A6/A7 C7.5 `K3663` | Off until you switch it on: green menu `ClusterMapMediaText` > 2 (all), or each on its own; `CLUSTERMAP_MEDIA_TEXT_TAB=1`, `_ROWS=1`. Also hides the "Apple CarPlay" line (> 8, `CLUSTERMAP_MEDIA_TEXT_HEADER=1`) | #171 |
 | <a id="tel-key"></a>Console TEL button opens CarPlay / Android Auto, with the TEL light | Audi A6/A7 C7.5 `K3663` | Off until you switch it on: green menu `ClusterMapTelKey` > 6 (all), or `CLUSTERMAP_TEL_KEY=smartphone` | #171, discussion #234 |
 | <a id="car-key"></a>Hold the console CAR button to raise / lower the car (air suspension lift mode), with a banner on the MMI | Audi A6/A7 C7.5 `K3663` with air suspension | Off until you switch it on: green menu `ClusterMapCarKey` > 2, or `CLUSTERMAP_CAR_KEY=lift`. A short press opens the Car menu as before | #171 |
+| <a id="carplay-nav-voice"></a>Clearer CarPlay navigation prompts: 24 or 48 kHz mono instead of 16 kHz | Audi A6/A7 C7.5 `K3663` | Off until set: `CLUSTERMAP_CARPLAY_NAV_VOICE=48` (or `24`), then Install. Changed in memory only; uninstall CPVOICE24 first. [CarPlay.md](CarPlay.md#nav-voice) | |
 | <a id="view-insets"></a>Different insets per cockpit view | Cars with several views (A3 8V, SEAT large dials) | `GAL_SECONDARY_LARGE_INSETS`, `_SPORT_INSETS`, green menu `ClusterMapSupport` 7-9 | #183, #211 |
 | <a id="primary-dpi"></a>Centre-screen size for Android Auto | All | `GAL_PRIMARY_DPI` | #71 |
 

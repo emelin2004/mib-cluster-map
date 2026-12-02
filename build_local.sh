@@ -48,11 +48,12 @@ build_hook() {
     $P-readelf -d build/libgal_hook.so | grep NEEDED
     # CarPlay: one library for dio_manager'"'"'s single LD_PRELOAD entry --
     # harman-f'"'"'s cluster-stream hook, unmodified and with its own build flags,
-    # plus the launcher that starts carplay_cluster.sh.
+    # plus the launcher that starts carplay_cluster.sh and the optional CarPlay
+    # navigation voice rate (carplay/nav_voice.c, off unless set).
     A=thirdparty/mhi2_altscreen_carplay
     $P-gcc -shared -fPIC -mfloat-abi=softfp -O2 -std=gnu99 -Wall -Wextra -I$A/include \
         $A/libaltscreen111_gen2.c $A/src/alt111_profile.c $A/src/alt111_control.c \
-        $A/src/alt111_video.c $A/src/alt111_resync.c carplay/carplay_launcher.c \
+        $A/src/alt111_video.c $A/src/alt111_resync.c carplay/carplay_launcher.c carplay/nav_voice.c \
         -Wl,-soname,libcarplay_cluster.so -lsocket -o build/libcarplay_cluster.so
     $P-strip --strip-debug build/libcarplay_cluster.so
     $P-gcc -O2 -Wall -Wextra -I./src tools/profile_check.c src/profile_table.c -o build/profile_check
@@ -223,6 +224,8 @@ package() {
      "$ROOT/build/hd_frame_insets_test" >/dev/null || { echo "REJECTED: tests/hd_frame_insets_test.c failed"; exit 1; }
   cc -O1 -I "$ROOT/src" "$ROOT/tests/nav_rgd_test.c" "$ROOT/src/nav_rgd.c" -o "$ROOT/build/nav_rgd_test" &&
      "$ROOT/build/nav_rgd_test" >/dev/null || { echo "REJECTED: tests/nav_rgd_test.c failed"; exit 1; }
+  cc -O1 -I "$ROOT/carplay" "$ROOT/tests/nav_voice_test.c" -o "$ROOT/build/nav_voice_test" &&
+     "$ROOT/build/nav_voice_test" >/dev/null || { echo "REJECTED: tests/nav_voice_test.c failed"; exit 1; }
   bad=$(perl -ne 'if (/\r|[^\x00-\x7F]/) { print "$ARGV\n"; close ARGV }' "$D"/*.sh "$D"/scripts/*.sh "$D"/GEM/*.sh "$D"/final/*.sh "$D"/carplay/*.sh "$S"/Custom/GreenMenu/*.esd "$D"/gal_dualscreen.conf | sort -u)
   [ -z "$bad" ] || { echo "REJECTED: CR or non-ASCII in: $bad"; exit 1; }
   (cd "$D" && shasum -a 256 libgal_hook.so stream-player profile_check hwcheck/nvprobe hwcheck/clip_800x480.h264 profiles.conf lib/libdmdt_flush.so carplay/libcarplay_cluster.so carplay/ClusterMapWheelZoom.jar carplay/ClusterMapNavAsiaZoom.jar carplay/ClusterMapGfxKeep.jar carplay/AAcoverart_hook.jar > SHA256SUMS.txt)
