@@ -1336,10 +1336,6 @@ if [ "$CARPLAY_OK" -eq 1 ]; then
         CP_INJECTION="$CP_INJECTION\"ALTSCREEN111_ZOOM_FACTOR=$CP_ZOOM\", "
         CP_ADDED=`expr $CP_ADDED + 1`
     fi
-    if [ -n "$CP_NAV_VOICE" ]; then
-        CP_INJECTION="$CP_INJECTION\"CLUSTERMAP_NAV_VOICE=$CP_NAV_VOICE\", "
-        CP_ADDED=`expr $CP_ADDED + 1`
-    fi
     CP_EXISTING=`awk '
     BEGIN { in_children=0; in_cp=0; in_envs=0; line="" }
     {
@@ -1359,6 +1355,16 @@ if [ "$CARPLAY_OK" -eq 1 ]; then
             print n; exit
         }
     }' "$SOURCE"`
+    # The nav voice is the one entry dropped when the list would pass 10, so
+    # it never costs the CarPlay map its place.
+    if [ -n "$CP_NAV_VOICE" ] && [ "$CP_EXISTING" != preload ] && [ -n "$CP_EXISTING" ]; then
+        if [ `expr $CP_EXISTING + $CP_ADDED + 1` -gt 10 ]; then
+            echo "CarPlay navigation prompts: left at 16 kHz, dio_manager's environment list is full."
+        else
+            CP_INJECTION="$CP_INJECTION\"CLUSTERMAP_NAV_VOICE=$CP_NAV_VOICE\", "
+            CP_ADDED=`expr $CP_ADDED + 1`
+        fi
+    fi
     if [ "$CP_EXISTING" = preload ]; then
         CARPLAY_OK=0; CARPLAY_WHY="CarPlay already has a preloaded library (another CarPlay mod?)"
     elif [ -z "$CP_EXISTING" ]; then
